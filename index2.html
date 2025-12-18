@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Pedido</title>
+    <style>
+        :root {
+            --naranja: #f77f00; /* Color naranja estilo Typeform */
+            --gris-fondo: #f0f2f5;
+        }
+        
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--gris-fondo); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        
+        /* Tarjeta principal */
+        .card { 
+            background: white; 
+            width: 100%; 
+            max-width: 600px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            overflow: hidden; 
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        /* Barra de progreso superior */
+        .progress-container { width: 100%; background: #eee; height: 5px; }
+        .progress-bar { height: 100%; background: var(--naranja); width: 20%; transition: width 0.3s; }
+
+        /* Contenido del formulario */
+        .step { display: none; padding: 40px; animation: fadeIn 0.5s; }
+        .step.active { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h3 { margin-top: 0; color: #333; font-size: 1.2rem; margin-bottom: 10px; }
+        p { color: #666; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
+        .required { color: red; }
+        .warning { color: #d9534f; font-weight: bold; background: #fff3cd; padding: 5px; border-radius: 4px; display: inline-block; margin-top: 5px;}
+
+        /* Inputs y Botones */
+        input[type="text"], input[type="email"] {
+            width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ddd; border-radius: 4px; margin-top: 10px; box-sizing: border-box;
+        }
+        input[type="text"]:focus, input[type="email"]:focus { border-color: var(--naranja); outline: none; }
+
+        .radio-option {
+            display: flex; align-items: flex-start; margin-bottom: 15px; cursor: pointer; padding: 10px; border: 1px solid transparent; border-radius: 6px;
+        }
+        .radio-option:hover { background-color: #fff8e1; }
+        .radio-option input { margin-right: 12px; margin-top: 4px; transform: scale(1.2); accent-color: var(--naranja); }
+
+        .btn-container { margin-top: 30px; display: flex; justify-content: flex-end; }
+        button {
+            background-color: var(--naranja); color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        button:hover { opacity: 0.9; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        .error-msg { color: red; font-size: 0.85rem; display: none; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+
+    <form id="mainForm">
+        
+        <div class="step active" id="step1">
+            <h3>Correo electrónico asociado al pedido <span class="required">*</span></h3>
+            <p>Por favor, asegúrate de escribir el mismo email que utilizaste al realizar la compra original.</p>
+            <input type="email" id="email_pedido" placeholder="tu@email.com">
+            <div class="error-msg" id="error1">Por favor, escribe un email válido.</div>
+            <div class="btn-container">
+                <button type="button" onclick="nextStep(1)">Siguiente</button>
+            </div>
+        </div>
+
+        <div class="step" id="step2">
+            <h3>Por favor, indique la referencia de su pedido para referencia: <span class="required">*</span></h3>
+            <p>Escribe la referencia de tu pedido (Ej: QVWTJNSNU).<br>
+            <span class="warning">⚠️ Importante:</span> Necesitamos la <strong>referencia del pedido</strong> (código de solo letras), no la referencia del producto/artículo.</p>
+            <input type="text" id="referencia_pedido" placeholder="Referencia (Ej: ABCD...)">
+            <div class="error-msg" id="error2">Este campo es obligatorio.</div>
+            <div class="btn-container">
+                <button type="button" onclick="nextStep(2)">Siguiente</button>
+            </div>
+        </div>
+
+        <div class="step" id="step3">
+            <h3>¿Está de acuerdo en cambiar su producto agotado por una alternativa de color disponible? <span class="required">*</span></h3>
+            
+            <label class="radio-option">
+                <input type="radio" name="acuerdo" value="Sí, acepto la sustitución">
+                <span>Sí, acepto la sustitución.</span>
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="acuerdo" value="No, prefiero esperar">
+                <span>No, prefiero esperar a que el producto original esté disponible.</span>
+            </label>
+
+            <div class="error-msg" id="error3">Debes seleccionar una opción.</div>
+            <div class="btn-container">
+                <button type="button" onclick="nextStep(3)">Siguiente</button>
+            </div>
+        </div>
+
+        <div class="step" id="step4">
+            <h3>Si acepta la sustitución, ¿qué color prefiere como alternativa? <span class="required">*</span></h3>
+
+            <label class="radio-option">
+                <input type="radio" name="color" value="iPhone 17 256GB - AZUL">
+                <span>iPhone 17 256GB - AZUL (Cambio directo sin coste - 0,00€)</span>
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="color" value="iPhone 17 256GB - BLANCO">
+                <span>iPhone 17 256GB - BLANCO (Cambio directo sin coste - 0,00€)</span>
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="color" value="Cambiar a otro modelo">
+                <span>Cambiar a otro modelo (Consultar condiciones con Shop Duty Free)</span>
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="color" value="Esperar">
+                <span>Esperar</span>
+            </label>
+
+            <div class="error-msg" id="error4">Debes seleccionar una opción.</div>
+            <div class="btn-container">
+                <button type="button" onclick="nextStep(4)">Siguiente</button>
+            </div>
+        </div>
+
+        <div class="step" id="step5">
+            <h3>Confirmación de cambio definitivo <span class="required">*</span></h3>
+            
+            <label class="radio-option">
+                <input type="radio" name="confirmacion" value="Confirmado">
+                <span>Entiendo que mi decisión es fija y autorizo el cambio de pedido.</span>
+            </label>
+
+            <div class="error-msg" id="error5">Debes confirmar para continuar.</div>
+            <div class="btn-container">
+                <button type="button" onclick="enviarFormulario()" id="btnEnviar">Enviar Respuestas</button>
+            </div>
+        </div>
+        
+        <div class="step" id="stepSuccess" style="text-align: center;">
+            <h2 style="color: var(--naranja);">¡Gracias!</h2>
+            <p>Hemos recibido tu respuesta correctamente.</p>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    // --- PEGA TU URL DE GOOGLE AQUÍ ABAJO (Dentro de las comillas) ---
+    const URL_GOOGLE = "https://script.google.com/macros/s/AKfycbzatdCshkrILt3z3YCsd0R8vVAlsAtdiHkN2pfU7PWsYpZdVcwWFDWGfL0ME7fOtbGuYg/exec"; 
+    // -----------------------------------------------------------------
+
+    function nextStep(current) {
+        // Validar antes de avanzar
+        let valid = false;
+        const errorDiv = document.getElementById('error' + current);
+        
+        if(current === 1) {
+            const val = document.getElementById('email_pedido').value;
+            if(val && val.includes('@')) valid = true;
+        } else if (current === 2) {
+            if(document.getElementById('referencia_pedido').value.trim() !== "") valid = true;
+        } else if (current === 3) {
+            if(document.querySelector('input[name="acuerdo"]:checked')) valid = true;
+        } else if (current === 4) {
+            if(document.querySelector('input[name="color"]:checked')) valid = true;
+        }
+
+        if(!valid) {
+            errorDiv.style.display = 'block';
+            return;
+        }
+        
+        errorDiv.style.display = 'none';
+
+        // Cambiar de paso
+        document.getElementById('step' + current).classList.remove('active');
+        document.getElementById('step' + (current + 1)).classList.add('active');
+        
+        // Actualizar barra
+        const progress = (current + 1) * 20;
+        document.getElementById('progressBar').style.width = progress + '%';
+    }
+
+    async function enviarFormulario() {
+        const errorDiv = document.getElementById('error5');
+        if(!document.querySelector('input[name="confirmacion"]:checked')) {
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        const btn = document.getElementById('btnEnviar');
+        btn.disabled = true;
+        btn.innerText = "Enviando...";
+
+        const datos = {
+            email_pedido: document.getElementById('email_pedido').value,
+            referencia_pedido: document.getElementById('referencia_pedido').value,
+            acuerdo_cambio: document.querySelector('input[name="acuerdo"]:checked').value,
+            color_preferido: document.querySelector('input[name="color"]:checked').value,
+            confirmacion_final: document.querySelector('input[name="confirmacion"]:checked').value
+        };
+
+        try {
+            await fetch(URL_GOOGLE, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos)
+            });
+            
+            document.getElementById('step5').classList.remove('active');
+            document.getElementById('stepSuccess').classList.add('active');
+            document.getElementById('progressBar').style.width = '100%';
+
+        } catch (error) {
+            alert("Hubo un error al enviar. Inténtalo de nuevo.");
+            btn.disabled = false;
+            btn.innerText = "Enviar Respuestas";
+        }
+    }
+</script>
+
+</body>
+</html>
